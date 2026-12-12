@@ -1,0 +1,4 @@
+# Private settings (database and admin login). Never commit this file.
+config.local.php
+
+.DS_Store

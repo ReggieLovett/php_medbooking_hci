@@ -30,24 +30,43 @@ A complete, fully-featured appointment booking system built with PHP and MySQLi.
   - **WAMP**: `C:\wamp64\www\`
   - **MAMP**: `/Applications/MAMP/htdocs/`
 
-### 2. Configure Database Connection
-Open `config.php` and update the database credentials if needed:
+### 2. Add Your Private Settings
+1. Copy `config.local.example.php` and name the copy `config.local.php`
+2. Open `config.local.php` and set your own values:
 
 ```php
-$servername = "localhost";
-$username = "root";
-$password = ""; // Set your MySQL password here if you have one
-$dbname = "appointment_booking";
+'DB_HOST' => 'localhost',
+'DB_USER' => 'root',
+'DB_PASSWORD' => '',          // your MySQL password, if you have one
+'DB_NAME' => 'appointment_booking',
+
+'ADMIN_USERNAME' => 'change-this-username',
+'ADMIN_PASSWORD' => 'change-this-password',   // at least 12 characters
+'ADMIN_FULL_NAME' => 'Administrator',
 ```
+
+`config.local.php` is listed in `.gitignore`, so Git does not upload it. Do not put passwords in `config.php` or in the example file. If your host supports environment variables, you can set variables with the same names instead.
 
 ### 3. Initialize the Database
 1. Open your web browser
 2. Navigate to: `http://localhost/hCI/setup_db.php`
-3. Wait for the message: "Setup completed! You can now delete this file and navigate to index.php"
-4. **Delete the `setup_db.php` file** after setup completes (optional but recommended for security)
+3. Wait for the message: "Database setup completed!"
 
-### 4. Access the System
-Navigate to: `http://localhost/hCI/`
+### 4. Create the Admin Account
+1. Navigate to: `http://localhost/hCI/setup_admin.php`
+2. Wait for the message: "Admin account saved."
+3. On a live server, **delete `setup_db.php` and `setup_admin.php`** once this is done
+
+### 5. Access the System
+- Booking site: `http://localhost/hCI/`
+- Admin login: `http://localhost/hCI/admin_login.php`
+
+### Change the Admin Password
+1. Set a new `ADMIN_PASSWORD` in `config.local.php`. Keep the same `ADMIN_USERNAME`
+2. Put `setup_admin.php` back on the server if you deleted it
+3. Open `setup_admin.php` in your browser, then delete it from the server again
+
+If you change `ADMIN_USERNAME`, a new admin account is added and the old one still works. Delete the old row from the `admins` table in phpMyAdmin.
 
 ## File Structure
 
@@ -55,8 +74,14 @@ Navigate to: `http://localhost/hCI/`
 hCI/
 ├── index.php              # Main booking page
 ├── view_appointments.php  # View and manage appointments
-├── config.php             # Database configuration
+├── admin_login.php        # Admin login
+├── admin.php              # Admin dashboard
+├── config.php             # Database connection
+├── settings.php           # Reads the private settings
+├── config.local.example.php  # Example settings to copy
+├── config.local.php       # Your private settings (you create this, not in Git)
 ├── setup_db.php           # Database initialization (delete after setup)
+├── setup_admin.php        # Saves the admin login (delete after setup)
 ├── style.css              # Styling
 └── README.md              # This file
 ```
@@ -164,7 +189,7 @@ Edit `style.css` to change colors, fonts, and layout. Current color scheme uses 
 
 ### Database Connection Error
 - Ensure MySQL is running
-- Check credentials in `config.php`
+- Check the database settings in `config.local.php`
 - Verify database name matches
 
 ### "Connection refused"
@@ -189,8 +214,8 @@ For production use:
 3. **Add CSRF Protection** to forms
 4. **Use HTTPS** to secure data transmission
 5. **Implement Rate Limiting** on booking endpoints
-6. **Delete `setup_db.php`** from the server
-7. **Update database credentials** to a strong password
+6. **Delete `setup_db.php` and `setup_admin.php`** from the server
+7. **Use strong, unique passwords** for the database and the admin account in `config.local.php`
 8. **Set up automated backups** of the database
 9. **Add email notifications** for confirmations
 10. **Implement admin panel** for managing appointments

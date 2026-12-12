@@ -2,9 +2,12 @@
 // Database Initialization Script
 // Run this once to create the database and tables
 
-$servername = "localhost";
-$username = "root";
-$password = ""; // Change this to your MySQL password if you have one
+require_once __DIR__ . '/settings.php';
+
+$servername = app_setting('DB_HOST', 'localhost');
+$username = app_setting('DB_USER', 'root');
+$password = app_setting('DB_PASSWORD');
+$dbname = app_setting('DB_NAME', 'appointment_booking');
 
 // Create connection without selecting a database
 $conn = new mysqli($servername, $username, $password);
@@ -14,7 +17,7 @@ if ($conn->connect_error) {
 }
 
 // Create database
-$sql = "CREATE DATABASE IF NOT EXISTS appointment_booking";
+$sql = "CREATE DATABASE IF NOT EXISTS `" . str_replace("`", "``", $dbname) . "`";
 if ($conn->query($sql) === TRUE) {
     echo "Database created successfully or already exists<br>";
 } else {
@@ -22,7 +25,7 @@ if ($conn->query($sql) === TRUE) {
 }
 
 // Select the database
-$conn->select_db("appointment_booking");
+$conn->select_db($dbname);
 
 // Create users table
 $sql = "CREATE TABLE IF NOT EXISTS users (
@@ -123,30 +126,6 @@ foreach ($doctors as $doctor) {
 }
 echo "Default doctors synced successfully<br>";
 
-// Insert or update default admin user with known credentials
-$defaultUsername = 'rlovett';
-$defaultPassword = 'docreg07';
-$passwordHash = password_hash($defaultPassword, PASSWORD_DEFAULT);
-
-$checkAdminUser = "SELECT id FROM admins WHERE username = '$defaultUsername' LIMIT 1";
-$result = $conn->query($checkAdminUser);
-
-if ($result && $result->num_rows > 0) {
-    $sql = "UPDATE admins SET password_hash = '$passwordHash', full_name = 'Dr. Reggie Lovett' WHERE username = '$defaultUsername'";
-    if ($conn->query($sql) === TRUE) {
-        echo "Default admin user updated: username=rlovett password=docreg07<br>";
-    } else {
-        echo "Error updating default admin user: " . $conn->error . "<br>";
-    }
-} else {
-    $sql = "INSERT INTO admins (username, password_hash, full_name) VALUES ('$defaultUsername', '$passwordHash', 'Dr. Reggie Lovett')";
-    if ($conn->query($sql) === TRUE) {
-        echo "Default admin user added: username=rlovett password=docreg07<br>";
-    } else {
-        echo "Error creating default admin user: " . $conn->error . "<br>";
-    }
-}
-
 // Create available time slots table
 $sql = "CREATE TABLE IF NOT EXISTS time_slots (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -178,5 +157,5 @@ if ($row['count'] == 0) {
 }
 
 $conn->close();
-echo "<br>Setup completed! You can now delete this file and navigate to index.php to log in or booking.php to book an appointment.<br>";
+echo "<br>Database setup completed! Next, open <a href='setup_admin.php'>setup_admin.php</a> to create the admin account.<br>";
 ?>

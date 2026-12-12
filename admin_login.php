@@ -2,8 +2,6 @@
 session_start();
 include 'config.php';
 
-ensure_default_admin($conn);
-
 $message = '';
 
 if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true) {
@@ -97,7 +95,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                     <button type="submit" class="btn btn-primary">Log In</button>
                 </form>
-                <p class="form-note">Default admin login: <strong>rlovett</strong> / <strong>docreg07</strong>.</p>
                 <div class="hero-actions">
                     <a href="index.php" class="btn btn-secondary">← Back to Home</a>
                 </div>

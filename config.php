@@ -1,9 +1,12 @@
 <?php
 // Database Configuration
-$servername = "localhost";
-$username = "root";
-$password = ""; // Change this to your MySQL password if you have one
-$dbname = "appointment_booking";
+// Do not write passwords here. Put them in config.local.php (see config.local.example.php).
+require_once __DIR__ . '/settings.php';
+
+$servername = app_setting('DB_HOST', 'localhost');
+$username = app_setting('DB_USER', 'root');
+$password = app_setting('DB_PASSWORD');
+$dbname = app_setting('DB_NAME', 'appointment_booking');
 
 // Create connection using MySQLi
 $conn = new mysqli($servername, $username, $password, $dbname);
@@ -53,26 +56,6 @@ function ensure_default_doctors(mysqli $conn): void {
             $nameEsc = $conn->real_escape_string($doctor[0]);
             $conn->query("UPDATE doctors SET is_active = 1 WHERE name = '$nameEsc'");
         }
-    }
-}
-
-/**
- * Ensure a default admin account exists with known credentials.
- */
-function ensure_default_admin(mysqli $conn): void {
-    $username = 'rlovett';
-    $plainPassword = 'docreg07';
-    $fullName = 'Dr. Reggie Lovett';
-
-    $usernameEsc = $conn->real_escape_string($username);
-    $fullNameEsc = $conn->real_escape_string($fullName);
-    $passwordHash = password_hash($plainPassword, PASSWORD_DEFAULT);
-
-    $check = $conn->query("SELECT id FROM admins WHERE username = '$usernameEsc' LIMIT 1");
-    if ($check && $check->num_rows > 0) {
-        $conn->query("UPDATE admins SET password_hash = '$passwordHash', full_name = '$fullNameEsc' WHERE username = '$usernameEsc'");
-    } else {
-        $conn->query("INSERT INTO admins (username, password_hash, full_name) VALUES ('$usernameEsc', '$passwordHash', '$fullNameEsc')");
     }
 }
 

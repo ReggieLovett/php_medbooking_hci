@@ -24,22 +24,24 @@ Copy the `hCI` folder to your web server's root:
 - Mac: Check MAMP Control Panel - MySQL should show as running
 - Linux: Run `sudo systemctl status mysql`
 
-### Step 3: Configure Database Connection (if needed)
-Open `config.php` and verify/update:
-```php
-$servername = "localhost";
-$username = "root";
-$password = "";  // Enter password if you have one set
-$dbname = "appointment_booking";
-```
+### Step 3: Add Your Private Settings
+1. Copy `config.local.example.php` and name the copy `config.local.php`
+2. In `config.local.php`, set your own `ADMIN_USERNAME` and `ADMIN_PASSWORD` (at least 12 characters)
+3. Change the `DB_` values if your MySQL login is not the XAMPP default
+
+Git ignores `config.local.php`, so your passwords stay on your computer.
 
 ### Step 4: Initialize Database
 1. Open your browser
 2. Navigate to: `http://localhost/hCI/setup_db.php`
 3. Wait for success message
-4. Delete `setup_db.php` (optional but recommended for security)
 
-### Step 5: Access the System!
+### Step 5: Create the Admin Account
+1. Navigate to: `http://localhost/hCI/setup_admin.php`
+2. Wait for "Admin account saved."
+3. On a live server, delete `setup_db.php` and `setup_admin.php`
+
+### Step 6: Access the System!
 Open: `http://localhost/hCI/`
 
 ---
@@ -127,8 +129,8 @@ $max_date = date('Y-m-d', strtotime('+30 days')); // Change 30 to another number
 |-----|---------|
 | `http://localhost/hCI/` | Main booking page |
 | `http://localhost/hCI/view_appointments.php` | View appointments |
+| `http://localhost/hCI/admin_login.php` | Admin login |
 | `http://localhost/hCI/admin.php` | Admin dashboard |
-| `http://localhost/hCI/config.php` | Database config (don't visit directly) |
 
 ---
 
@@ -136,7 +138,8 @@ $max_date = date('Y-m-d', strtotime('+30 days')); // Change 30 to another number
 
 | Problem | Solution |
 |---------|----------|
-| "Connection failed" | Ensure MySQL is running in control panel |
+| "Connection failed" | Ensure MySQL is running and check the `DB_` values in `config.local.php` |
+| Admin login does not work | Check `config.local.php`, then open `setup_admin.php` again |
 | Setup page shows errors | Check MySQL is accessible |
 | Time slots all booked | Check admin panel - refresh database or cancel old bookings |
 | Can't find appointments | Make sure you're using the exact email |
@@ -146,8 +149,10 @@ $max_date = date('Y-m-d', strtotime('+30 days')); // Change 30 to another number
 
 ## Important Files
 
-- `config.php` - Database connection (keep credentials safe)
-- `setup_db.php` - One-time setup (delete after use)
+- `config.local.php` - Your private settings (never commit or share this file)
+- `config.php` - Database connection
+- `setup_db.php` - One-time database setup (delete after use)
+- `setup_admin.php` - Saves the admin login (delete after use)
 - `index.php` - Main application
 - `style.css` - All styling
 
@@ -156,7 +161,8 @@ $max_date = date('Y-m-d', strtotime('+30 days')); // Change 30 to another number
 ## Production Before Deploy
 
 Before going live:
-- [ ] Delete `setup_db.php`
+- [ ] Delete `setup_db.php` and `setup_admin.php`
+- [ ] Set a strong admin password that you do not use anywhere else
 - [ ] Set strong MySQL password
 - [ ] Use prepared statements (see README.md)
 - [ ] Enable HTTPS
